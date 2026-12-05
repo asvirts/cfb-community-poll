@@ -1,4 +1,4 @@
-import { Link } from "@void/react";
+import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import {
@@ -136,7 +136,7 @@ export function PollBoard({ standings, division }: { standings: Standing[]; divi
               </div>
             </div>
             <Link
-              href={profile.ballotHref}
+              to={profile.ballotHref}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 py-2.5 font-display text-sm font-bold tracking-wider text-field uppercase shadow-md transition hover:bg-gold-bright"
             >
               Cast First Ballot →

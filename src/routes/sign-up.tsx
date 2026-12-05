@@ -1,10 +1,15 @@
-import { Link, useRouter } from "@void/react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { CredentialsForm } from "@/components/credentials-form";
+import { nextSearchSchema } from "@/lib/next-search";
 
-export default function SignUpPage() {
-  const next = useRouter().query.get("next");
-  const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
+export const Route = createFileRoute("/sign-up")({
+  validateSearch: nextSearchSchema,
+  component: SignUpPage,
+});
+
+function SignUpPage() {
+  const { next } = Route.useSearch();
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col items-center gap-6 px-4 py-12">
       <div className="flex flex-col items-center gap-2 text-center">
@@ -19,10 +24,10 @@ export default function SignUpPage() {
           own board.
         </p>
       </div>
-      <CredentialsForm mode="sign-up" />
+      <CredentialsForm mode="sign-up" next={next} />
       <p className="text-sm text-muted">
         Already registered?{" "}
-        <Link href={loginHref} className="text-gold hover:text-gold-bright">
+        <Link to="/login" search={{ next }} className="text-gold hover:text-gold-bright">
           Sign in
         </Link>
       </p>

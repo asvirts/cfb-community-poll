@@ -1,16 +1,17 @@
-import { Link, useRouter, useShared } from "@void/react";
-import { auth } from "void/client";
+import { Link, useLocation, useNavigate, useRouteContext, useRouter } from "@tanstack/react-router";
 
+import { authClient } from "@/lib/auth-client";
 import { DIVISION_PROFILES } from "@/lib/division";
 
 export function SiteHeader() {
   const router = useRouter();
-  const pathname = router.path;
-  const user = useShared().auth.user;
-  const isFcs = pathname === "/fcs" || pathname?.startsWith("/ballot/fcs");
+  const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const user = useRouteContext({ from: "__root__", select: (context) => context.user });
+  const isFcs = pathname === "/fcs" || pathname.startsWith("/ballot/fcs");
   const profile = DIVISION_PROFILES[isFcs ? "FCS" : "FBS"];
   const isPoll = pathname === profile.standingsHref;
-  const isBallot = pathname === profile.ballotHref;
+  const isBallot = pathname.replace(/\/$/, "") === profile.ballotHref;
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-field/90 backdrop-blur-md">
@@ -32,7 +33,7 @@ export function SiteHeader() {
       {/* Main header */}
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link
-          href={profile.standingsHref}
+          to={profile.standingsHref}
           className="group flex items-center gap-3 focus:outline-none"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/25 via-card to-field shadow-inner transition-transform group-hover:scale-105">
@@ -70,7 +71,7 @@ export function SiteHeader() {
         <nav className="flex flex-wrap items-center gap-2 text-sm">
           <div className="flex items-center rounded-full border border-line bg-card/80 p-1">
             <Link
-              href={isBallot ? "/ballot" : "/"}
+              to={isBallot ? "/ballot" : "/"}
               className={`rounded-full px-3 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
                 isFcs ? "text-cream/85 hover:text-cream" : "bg-gold text-field shadow-sm"
               }`}
@@ -78,7 +79,7 @@ export function SiteHeader() {
               FBS
             </Link>
             <Link
-              href={isBallot ? "/ballot/fcs" : "/fcs"}
+              to={isBallot ? "/ballot/fcs" : "/fcs"}
               className={`rounded-full px-3 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
                 isFcs ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
               }`}
@@ -88,7 +89,7 @@ export function SiteHeader() {
           </div>
           <div className="flex items-center rounded-full border border-line bg-card/80 p-1">
             <Link
-              href={profile.standingsHref}
+              to={profile.standingsHref}
               className={`rounded-full px-3.5 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
                 isPoll ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
               }`}
@@ -96,7 +97,7 @@ export function SiteHeader() {
               Standings
             </Link>
             <Link
-              href={profile.ballotHref}
+              to={profile.ballotHref}
               className={`rounded-full px-3.5 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
                 isBallot ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
               }`}
@@ -113,9 +114,9 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => {
-                  void auth.signOut().then(() => {
-                    router.flushAll();
-                    void router.visit("/");
+                  void authClient.signOut().then(async () => {
+                    await router.invalidate();
+                    await navigate({ to: "/" });
                   });
                 }}
                 className="rounded-full border border-line-bright bg-card/70 px-4 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
@@ -126,13 +127,13 @@ export function SiteHeader() {
           ) : (
             <div className="flex items-center gap-2 pl-1">
               <Link
-                href="/login"
+                to="/login"
                 className="rounded-full bg-gold px-4 py-1.5 font-display text-sm font-bold tracking-wider text-field uppercase shadow-sm transition hover:bg-gold-bright"
               >
                 Sign in
               </Link>
               <Link
-                href="/sign-up"
+                to="/sign-up"
                 className="rounded-full border border-line-bright bg-card/70 px-4 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
               >
                 Sign up

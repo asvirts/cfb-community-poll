@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { action } from "@void/react";
+import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import {
@@ -26,26 +26,10 @@ import {
 } from "@/components/team-visuals";
 import { DIVISION_PROFILES, type Division } from "@/lib/division";
 import { startingOrder, type Team } from "@/lib/poll";
+import { saveBallot } from "@/lib/poll.functions";
 import { getTeamStyle } from "@/lib/team-meta";
 
 type TierSlice = "all" | "top25" | "26-50" | "51-100" | "101-end";
-
-function messageFromAction(error: { body: unknown }) {
-  const body = error.body;
-  if (
-    body &&
-    typeof body === "object" &&
-    "errors" in body &&
-    body.errors &&
-    typeof body.errors === "object"
-  ) {
-    const messages = Object.values(body.errors as Record<string, unknown>).filter(
-      (value): value is string => typeof value === "string" && value.length > 0,
-    );
-    if (messages.length > 0) return messages.join(". ");
-  }
-  return "Could not save the ballot.";
-}
 
 export function BallotEditor({
   teams,
@@ -59,6 +43,7 @@ export function BallotEditor({
   hasExistingBallot?: boolean;
 }) {
   const profile = DIVISION_PROFILES[division];
+  const navigate = useNavigate();
   const [order, setOrder] = useState(teams);
   const [ownerId, setOwnerId] = useState(userId);
 
@@ -163,11 +148,12 @@ export function BallotEditor({
     setPending(true);
     try {
       const teamIds = order.map((team) => team.id);
-      const result =
-        division === "FBS"
-          ? await action("/ballot", { data: { teamIds } })
-          : await action("/ballot/fcs", { data: { teamIds } });
-      if (!result.ok) setError(messageFromAction(result.error));
+      const result = await saveBallot({ data: { division, teamIds } });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      await navigate({ to: profile.standingsHref });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save the ballot.");
     } finally {

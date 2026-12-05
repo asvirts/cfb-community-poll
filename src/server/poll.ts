@@ -1,5 +1,5 @@
-import { ballots, ballotPicks, teams } from "@schema";
-import { and, db, eq } from "void/db";
+import { ballotPicks, ballots, teams } from "@schema";
+import { and, eq } from "drizzle-orm";
 
 import { DIVISION_PROFILES, type Division } from "@/lib/division";
 import {
@@ -11,34 +11,15 @@ import {
   type Standing,
   type Team,
 } from "@/lib/poll";
-import { teamSeedRows } from "@/lib/team-seed";
+import { db } from "@/server/db";
+import { ensureDatabase } from "@/server/migrate";
 
 export class BallotError extends Error {}
 
 const CHUNK = 30;
 
-let ready: Promise<void> | undefined;
-
-export function ensureReady() {
-  ready ??= seedMissingTeams().catch((error: unknown) => {
-    ready = undefined;
-    throw error;
-  });
-  return ready;
-}
-
-async function seedMissingTeams() {
-  const rows = teamSeedRows();
-  for (let index = 0; index < rows.length; index += CHUNK) {
-    await db
-      .insert(teams)
-      .values(rows.slice(index, index + CHUNK))
-      .onConflictDoNothing();
-  }
-}
-
 export async function pollStandings(division: Division): Promise<Standing[]> {
-  await ensureReady();
+  await ensureDatabase();
   const teamRows = await db.select().from(teams).where(eq(teams.division, division));
   const picks = await db
     .select({
@@ -61,7 +42,7 @@ export async function pollStandings(division: Division): Promise<Standing[]> {
 }
 
 export async function listTeams(division: Division): Promise<Team[]> {
-  await ensureReady();
+  await ensureDatabase();
   const rows = await db
     .select({ id: teams.id, name: teams.name, conference: teams.conference })
     .from(teams)
@@ -70,7 +51,7 @@ export async function listTeams(division: Division): Promise<Team[]> {
 }
 
 export async function listBallotPicks(userId: string, division: Division): Promise<Pick[]> {
-  await ensureReady();
+  await ensureDatabase();
   const rows = await db
     .select({ team_id: ballotPicks.teamId, rank: ballotPicks.rank })
     .from(ballotPicks)
@@ -92,7 +73,7 @@ export async function loadOrderedBallot(userId: string, division: Division) {
 }
 
 export async function saveBallotForUser(userId: string, teamIds: number[], division: Division) {
-  await ensureReady();
+  await ensureDatabase();
   const listed = await listTeams(division);
   const problem = validateBallot(
     teamIds,

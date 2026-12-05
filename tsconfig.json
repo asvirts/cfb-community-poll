@@ -1,31 +1,19 @@
 {
-  "extends": "./.void/tsconfig.json",
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": ["void/env", "vite/client"],
+    "noEmit": true,
     "jsx": "react-jsx",
+    "types": ["@cloudflare/workers-types", "vite/client"],
     "paths": {
       "@/*": ["./src/*"],
-      "@schema": ["./db/schema.ts"],
-      "@schema/*": ["./db/schema/*"],
-      "void/db": ["./.void/db.d.ts"],
-      "void/routes": ["./.void/routes.d.ts"]
+      "@schema": ["./db/schema.ts"]
     }
   },
-  "include": [
-    "src",
-    "pages",
-    "routes",
-    "middleware",
-    "crons",
-    "queues",
-    "db",
-    "vite.config.ts",
-    "void.config.ts"
-  ]
+  "include": ["src", "db", "vite.config.ts", "drizzle.config.ts"]
 }

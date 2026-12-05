@@ -1,36 +1,37 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import { voidReact } from "@void/react/plugin";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
-import { voidPlugin } from "void";
 
-function cloudflareDeployPointer() {
-  const writePointer = () => {
-    if (process.env.VOID_CLOUDFLARE_DEPLOY_BUILD !== "1") return;
-    const workerConfig = join(process.cwd(), "dist/ssr/wrangler.json");
-    if (!existsSync(workerConfig)) return;
-    const directory = join(process.cwd(), ".wrangler", "deploy");
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(
-      join(directory, "config.json"),
-      JSON.stringify({
-        configPath: "../../dist/ssr/wrangler.json",
-        auxiliaryWorkers: [],
-      }),
-    );
-  };
-  return {
-    name: "cfb-cloudflare-deploy-pointer",
-    apply: "build" as const,
-    enforce: "post" as const,
-    writeBundle: writePointer,
-    closeBundle: writePointer,
-    buildApp: { order: "post" as const, handler: writePointer },
-  };
-}
+/**
+ * The Worker's Cloudflare settings live here instead of a wrangler file. The Cloudflare plugin
+ * writes them into the build output, and Workers Builds deploys that output on every push to main.
+ */
+const worker = {
+  name: "cfb-community-poll",
+  account_id: "8bac5053cc0448ced93c05985636036c",
+  main: "./src/server.ts",
+  compatibility_date: "2026-02-24",
+  compatibility_flags: ["nodejs_compat"],
+  workers_dev: true,
+  preview_urls: true,
+  routes: [
+    { pattern: "cfbcommunity.com", custom_domain: true },
+    { pattern: "www.cfbcommunity.com", custom_domain: true },
+  ],
+  d1_databases: [
+    {
+      binding: "DB",
+      database_name: "cfb-community-poll-db",
+      database_id: "ab06db27-8461-42c3-bf2c-da1c30769cb3",
+      migrations_dir: "db/migrations",
+    },
+  ],
+  observability: { enabled: true },
+};
 
 export default defineConfig(() => {
   const testing = process.env.VITEST === "true";
@@ -38,14 +39,15 @@ export default defineConfig(() => {
     plugins: testing
       ? []
       : [
+          cloudflare({ viteEnvironment: { name: "ssr" }, config: worker }),
           tailwindcss(),
-          voidPlugin(),
-          voidReact({ react: { compiler: true } }),
-          cloudflareDeployPointer(),
+          tanstackStart(),
+          react({ compiler: true }),
         ],
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
+        "@schema": fileURLToPath(new URL("./db/schema.ts", import.meta.url)),
       },
     },
     test: {
@@ -54,11 +56,11 @@ export default defineConfig(() => {
     fmt: {
       ignorePatterns: [
         "dist/**",
-        ".void/**",
         ".wrangler/**",
+        ".tanstack/**",
         "db/migrations/**",
+        "src/routeTree.gen.ts",
         "package-lock.json",
-        "void.lock.json",
       ],
       sortImports: true,
       sortTailwindcss: {
@@ -66,7 +68,7 @@ export default defineConfig(() => {
       },
     },
     lint: {
-      ignorePatterns: ["dist/**", ".void/**", ".wrangler/**"],
+      ignorePatterns: ["dist/**", ".wrangler/**", ".tanstack/**", "src/routeTree.gen.ts"],
       plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest"],
       options: {
         typeAware: true,

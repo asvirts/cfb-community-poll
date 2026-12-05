@@ -1,4 +1,4 @@
-import { Link } from "@void/react";
+import { Link } from "@tanstack/react-router";
 
 import { BallotEditor } from "@/components/ballot-editor";
 import { DIVISION_PROFILES, type Division } from "@/lib/division";
@@ -48,7 +48,7 @@ export function DivisionBallot({
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={profile.standingsHref}
+              to={profile.standingsHref}
               className="inline-flex items-center gap-2 rounded-xl border border-line-bright bg-field/80 px-4 py-2.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
             >
               ← View Live Poll

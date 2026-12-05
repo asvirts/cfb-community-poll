@@ -10,8 +10,8 @@ export type DivisionProfile = {
   seasonLabel: string;
   programsLabel: string;
   scoringLabel: string;
-  standingsHref: string;
-  ballotHref: string;
+  standingsHref: "/" | "/fcs";
+  ballotHref: "/ballot" | "/ballot/fcs";
   seed: readonly string[];
   pollShort: string;
   pollTitle: string;

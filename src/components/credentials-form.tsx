@@ -1,14 +1,16 @@
-import { useRouter } from "@void/react";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { auth } from "void/client";
 
-function nextPath(value: string | null) {
-  if (value && value.startsWith("/") && !value.startsWith("//")) return value;
-  return "/ballot";
-}
+import { authClient, safeNext } from "@/lib/auth-client";
 
-export function CredentialsForm({ mode }: { mode: "sign-in" | "sign-up" }) {
-  const router = useRouter();
+export function CredentialsForm({
+  mode,
+  next,
+}: {
+  mode: "sign-in" | "sign-up";
+  next: string | undefined;
+}) {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,13 +24,13 @@ export function CredentialsForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     setPending(true);
     try {
       const result = signingUp
-        ? await auth.signUp.email({ email, password, name })
-        : await auth.signIn.email({ email, password });
+        ? await authClient.signUp.email({ email, password, name })
+        : await authClient.signIn.email({ email, password });
       if (result.error) {
         setError(result.error.message ?? "Could not sign in.");
         return;
       }
-      void router.visit(nextPath(router.query.get("next")));
+      await navigate({ href: safeNext(next) });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not sign in.");
     } finally {
