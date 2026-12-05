@@ -34,10 +34,9 @@ export type DivisionProfile = {
   tierBye: string;
   tierField: string;
   comparisonHeader: string;
+  comparisonNote: string;
   hero: string;
   ballotHero: string;
-  loading: string;
-  ballotLoading: string;
   ballotBadge: string;
 };
 
@@ -49,14 +48,14 @@ export const DIVISION_PROFILES: Record<Division, DivisionProfile> = {
     ballotTitle: "My ballot",
     seasonLabel: "2026 FBS Season",
     programsLabel: "138 Programs",
-    scoringLabel: "Borda Count (138–1 Pts)",
+    scoringLabel: "#1 = 138 pts, last = 1",
     standingsHref: "/",
     ballotHref: "/ballot",
     seed: AP_TOP_25,
     pollShort: "AP",
     pollTitle: "Oct. 18 AP Poll",
     seedButton: "AP Seed",
-    savedSeed: "Seeded from Oct. 18 AP Top 25",
+    savedSeed: "Starts from the Oct. 18 AP Top 25",
     emptyBanner:
       "No ballots yet. This list starts from the Oct. 18 AP Top 25, then the rest of FBS in alphabetical order. Rank every team to open the poll.",
     leaderSeed: "Oct. 18 AP Poll #1 Seed",
@@ -74,13 +73,13 @@ export const DIVISION_PROFILES: Record<Division, DivisionProfile> = {
     playoffStat: "CFP Top 12",
     tierBye: "CFP Bye",
     tierField: "CFP Top 12",
-    comparisonHeader: "vs. AP",
-    hero: "Every signed-in fan ranks all FBS teams. First place is worth one point per team. Last place is worth 1. The table is the sum of those ballots.",
+    comparisonHeader: "vs. AP (Oct. 18)",
+    comparisonNote:
+      "▲/▼ shows how many spots higher or lower fans rank a team than the Oct. 18 AP poll. NR means unranked there.",
+    hero: "Fans rank all 138 FBS teams. #1 on a ballot earns 138 points, last earns 1, and the table adds up every ballot.",
     ballotHero:
-      "Put every FBS team in order. A new ballot starts from the latest AP Top 25, then the rest of FBS in alphabetical order. Your ballot replaces the previous one, and the public poll updates from the latest ranking.",
-    loading: "Tabulating all 138 FBS team standings from community ballots.",
-    ballotLoading: "Preparing all 138 FBS programs for your ranking.",
-    ballotBadge: "138 Teams • Borda Count",
+      "Put every FBS team in order. A new ballot starts from the Oct. 18 AP Top 25, then the rest of FBS alphabetically. Saving again replaces your previous ballot. Unsaved changes are kept on this device until you save.",
+    ballotBadge: "138 teams • #1 = 138 pts",
   },
   FCS: {
     id: "FCS",
@@ -89,14 +88,14 @@ export const DIVISION_PROFILES: Record<Division, DivisionProfile> = {
     ballotTitle: "My FCS ballot",
     seasonLabel: "2026 FCS Season",
     programsLabel: "128 Programs",
-    scoringLabel: "Borda Count (128–1 Pts)",
+    scoringLabel: "#1 = 128 pts, last = 1",
     standingsHref: "/fcs",
     ballotHref: "/ballot/fcs",
     seed: FCS_TOP_25,
     pollShort: "SP",
     pollTitle: "Oct. 19 Stats Perform Poll",
     seedButton: "Poll Seed",
-    savedSeed: "Seeded from the Oct. 19 Stats Perform FCS Top 25",
+    savedSeed: "Starts from the Oct. 19 Stats Perform Top 25",
     emptyBanner:
       "No FCS ballots yet. This list starts from the Oct. 19 Stats Perform Top 25, then the rest of FCS in alphabetical order. Rank every FCS team to open this board.",
     leaderSeed: "Oct. 19 Stats Perform #1 Seed",
@@ -114,13 +113,13 @@ export const DIVISION_PROFILES: Record<Division, DivisionProfile> = {
     playoffStat: "Playoff 24",
     tierBye: "Bye",
     tierField: "Playoff",
-    comparisonHeader: "vs. SP",
-    hero: "Every signed-in fan ranks all FCS teams on this board. First place is worth one point per FCS team. Last place is worth 1. FBS ballots stay on their own poll.",
+    comparisonHeader: "vs. SP (Oct. 19)",
+    comparisonNote:
+      "▲/▼ shows how many spots higher or lower fans rank a team than the Oct. 19 Stats Perform poll (SP). NR means unranked there.",
+    hero: "Fans rank all 128 FCS teams. #1 on a ballot earns 128 points, last earns 1. FBS ballots count on their own poll.",
     ballotHero:
-      "Put every FCS team in order. A new ballot starts from the Oct. 19 Stats Perform Top 25, then the rest of FCS in alphabetical order. This ballot is separate from your FBS ranking.",
-    loading: "Tabulating all 128 FCS team standings from community ballots.",
-    ballotLoading: "Preparing all 128 FCS programs for your ranking.",
-    ballotBadge: "128 Teams • Borda Count",
+      "Put every FCS team in order. A new ballot starts from the Oct. 19 Stats Perform Top 25, then the rest of FCS alphabetically. This ballot is separate from your FBS ranking. Unsaved changes are kept on this device until you save.",
+    ballotBadge: "128 teams • #1 = 128 pts",
   },
 };
 

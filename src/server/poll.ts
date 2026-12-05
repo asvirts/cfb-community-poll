@@ -61,6 +61,16 @@ export async function listBallotPicks(userId: string, division: Division): Promi
   return rows;
 }
 
+export async function userHasBallot(userId: string, division: Division): Promise<boolean> {
+  await ensureDatabase();
+  const [row] = await db
+    .select({ id: ballots.id })
+    .from(ballots)
+    .where(and(eq(ballots.userId, userId), eq(ballots.division, division)))
+    .limit(1);
+  return row !== undefined;
+}
+
 export async function loadOrderedBallot(userId: string, division: Division) {
   const profile = DIVISION_PROFILES[division];
   const listed = await listTeams(division);

@@ -3,7 +3,13 @@ import { getAuth } from "@workos/authkit-tanstack-react-start";
 import { z } from "zod";
 
 import type { SessionUser } from "@/lib/session-user";
-import { BallotError, loadOrderedBallot, pollStandings, saveBallotForUser } from "@/server/poll";
+import {
+  BallotError,
+  loadOrderedBallot,
+  pollStandings,
+  saveBallotForUser,
+  userHasBallot,
+} from "@/server/poll";
 
 const divisionSchema = z.enum(["FBS", "FCS"]);
 
@@ -25,9 +31,14 @@ export const fetchStandings = createServerFn({ method: "GET" })
   .validator(divisionSchema)
   .handler(async ({ data: division }) => {
     try {
-      return { standings: await pollStandings(division), error: null };
+      const user = await currentUser();
+      const [standings, hasBallot] = await Promise.all([
+        pollStandings(division),
+        user ? userHasBallot(user.id, division) : Promise.resolve(false),
+      ]);
+      return { standings, hasBallot, error: null };
     } catch (error) {
-      return { standings: [], error: message(error) };
+      return { standings: [], hasBallot: false, error: message(error) };
     }
   });
 
@@ -48,12 +59,20 @@ export const saveBallot = createServerFn({ method: "POST" })
   .validator(z.object({ division: divisionSchema, teamIds: z.array(z.number().int()) }))
   .handler(async ({ data }) => {
     const user = await currentUser();
-    if (!user) return { ok: false as const, error: "Sign in to save a ballot." };
+    if (!user) {
+      return {
+        ok: false as const,
+        signedOut: true,
+        error: "Your sign-in expired. Your draft is kept on this device: sign in again, then save.",
+      };
+    }
     try {
       await saveBallotForUser(user.id, data.teamIds, data.division);
-      return { ok: true as const, error: null };
+      return { ok: true as const, signedOut: false, error: null };
     } catch (error) {
-      if (error instanceof BallotError) return { ok: false as const, error: error.message };
+      if (error instanceof BallotError) {
+        return { ok: false as const, signedOut: false, error: error.message };
+      }
       throw error;
     }
   });

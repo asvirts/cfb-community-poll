@@ -24,6 +24,19 @@ export const Route = createRootRouteWithContext<{ user: SessionUser | null }>()(
         content:
           "Separate fan polls for every FBS and FCS college football program. One ballot per subdivision, Borda count scoring.",
       },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "CFB Community Poll" },
+      { property: "og:title", content: "CFB Community Poll — FBS and FCS Ranked by Fans" },
+      {
+        property: "og:description",
+        content:
+          "Every FBS and FCS team, ranked by the fans. Cast your ballot and see where yours lands.",
+      },
+      { property: "og:image", content: "https://cfbcommunity.com/og.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://cfbcommunity.com/og.png" },
     ],
     links: [
       { rel: "icon", href: "/favicon.ico" },
@@ -67,14 +80,14 @@ function SiteFooter() {
             <span className="font-display text-lg font-bold tracking-wider text-gold uppercase">
               CFB Community Poll
             </span>
-            <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-muted">
+            <span className="rounded border border-line px-1.5 py-0.5 font-mono text-xs text-muted">
               FBS + FCS
             </span>
           </div>
           <p className="max-w-xl text-xs leading-relaxed text-muted">
-            Each signed-in fan submits one full ballot per subdivision. FBS rank #1 awards 138
-            points. FCS rank #1 awards 128. Ties break by first-place votes, then alphabetical
-            order.
+            Each signed-in fan submits one full ballot per subdivision. On an FBS ballot, #1 earns
+            138 points and last earns 1. On an FCS ballot, #1 earns 128. Ties break by first-place
+            votes, then alphabetical order.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
@@ -87,11 +100,11 @@ function SiteFooter() {
           </Link>
           <span className="text-line-bright">•</span>
           <Link to="/ballot" className="transition-colors hover:text-gold">
-            Submit / Edit Ballot
+            My Ballot
           </Link>
           <span className="text-line-bright">•</span>
-          <span className="font-mono text-[11px] text-muted/80">
-            FBS seed: Oct. 18 AP • FCS seed: Oct. 19 Stats Perform
+          <span className="font-mono text-xs text-muted">
+            Compared with: Oct. 18 AP (FBS) • Oct. 19 Stats Perform (FCS)
           </span>
         </div>
       </div>

@@ -2,13 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { DivisionHome } from "@/components/division-home";
 import { fetchStandings } from "@/lib/poll.functions";
+import { pageTitle, validateStandingsSearch } from "@/lib/standings-search";
 
 export const Route = createFileRoute("/fcs")({
+  validateSearch: validateStandingsSearch,
   loader: () => fetchStandings({ data: "FCS" }),
+  head: () => pageTitle("FCS Fan Poll"),
   component: FcsPage,
 });
 
 function FcsPage() {
-  const { standings, error } = Route.useLoaderData();
-  return <DivisionHome division="FCS" standings={standings} error={error} />;
+  const { standings, hasBallot, error } = Route.useLoaderData();
+  return (
+    <DivisionHome
+      division="FCS"
+      standings={standings}
+      hasBallot={hasBallot}
+      error={error}
+      search={Route.useSearch()}
+    />
+  );
 }

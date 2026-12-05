@@ -1,6 +1,7 @@
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { signOut } from "@workos/authkit-tanstack-react-start";
+import { useEffect, useRef } from "react";
 
 import { DIVISION_PROFILES } from "@/lib/division";
 
@@ -12,31 +13,36 @@ export function SiteHeader() {
   const profile = DIVISION_PROFILES[isFcs ? "FCS" : "FBS"];
   const isPoll = pathname === profile.standingsHref;
   const isBallot = pathname.replace(/\/$/, "") === profile.ballotHref;
+  const headerRef = useHeaderHeightVariable();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-field/90 backdrop-blur-md">
+    <header
+      ref={headerRef}
+      className="z-30 border-b border-line bg-field/90 backdrop-blur-md sm:sticky sm:top-0"
+    >
       {/* Top press-box ticker bar */}
-      <div className="border-b border-line/60 bg-field-elevated/90 px-4 py-1">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-[11px] tracking-wider text-muted uppercase">
+      <div className="hidden border-b border-line/60 bg-field-elevated/90 px-4 py-1 sm:block">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-xs tracking-wider text-muted uppercase">
           <div className="flex items-center gap-2 font-mono">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
             <span className="font-semibold text-cream">{profile.seasonLabel}</span>
             <span className="text-line-bright">•</span>
             <span>{profile.programsLabel}</span>
-            <span className="hidden text-line-bright sm:inline">•</span>
-            <span className="hidden sm:inline">{profile.scoringLabel}</span>
+            <span className="hidden text-line-bright md:inline">•</span>
+            <span className="hidden md:inline">{profile.scoringLabel}</span>
           </div>
-          <div className="font-mono text-gold/90">Baseline: {profile.pollTitle} Top 25</div>
+          <div className="font-mono text-gold/90">Compared with: {profile.pollTitle}</div>
         </div>
       </div>
 
       {/* Main header */}
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:py-3">
         <Link
           to={profile.standingsHref}
-          className="group flex items-center gap-3 focus:outline-none"
+          activeOptions={{ exact: true }}
+          className="group flex items-center gap-3 rounded-xl outline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/25 via-card to-field shadow-inner transition-transform group-hover:scale-105">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/25 via-card to-field shadow-inner transition-transform group-hover:scale-105 sm:h-10 sm:w-10">
             <svg
               width="22"
               height="22"
@@ -59,56 +65,19 @@ export function SiteHeader() {
             </svg>
           </div>
           <div className="flex flex-col">
-            <span className="font-display text-2xl leading-none font-bold tracking-wide text-cream uppercase transition-colors group-hover:text-gold">
+            <span className="font-display text-xl leading-none font-bold tracking-wide text-cream uppercase transition-colors group-hover:text-gold sm:text-2xl">
               CFB Community Poll
             </span>
-            <span className="text-[11px] font-medium tracking-widest text-muted uppercase">
+            <span className="hidden text-xs font-medium tracking-widest text-muted uppercase sm:inline">
               FBS and FCS, ranked by the fans
             </span>
           </div>
         </Link>
 
-        <nav className="flex flex-wrap items-center gap-2 text-sm">
-          <div className="flex items-center rounded-full border border-line bg-card/80 p-1">
-            <Link
-              to={isBallot ? "/ballot" : "/"}
-              className={`rounded-full px-3 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
-                isFcs ? "text-cream/85 hover:text-cream" : "bg-gold text-field shadow-sm"
-              }`}
-            >
-              FBS
-            </Link>
-            <Link
-              to={isBallot ? "/ballot/fcs" : "/fcs"}
-              className={`rounded-full px-3 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
-                isFcs ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
-              }`}
-            >
-              FCS
-            </Link>
-          </div>
-          <div className="flex items-center rounded-full border border-line bg-card/80 p-1">
-            <Link
-              to={profile.standingsHref}
-              className={`rounded-full px-3.5 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
-                isPoll ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
-              }`}
-            >
-              Standings
-            </Link>
-            <Link
-              to={profile.ballotHref}
-              className={`rounded-full px-3.5 py-1.5 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
-                isBallot ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
-              }`}
-            >
-              My Ballot
-            </Link>
-          </div>
-
+        <div className="flex items-center gap-2 sm:order-last">
           {user ? (
-            <div className="flex items-center gap-2 pl-1">
-              <span className="max-w-40 truncate font-display text-sm font-semibold tracking-wide text-cream uppercase">
+            <>
+              <span className="hidden max-w-40 truncate font-display text-sm font-semibold tracking-wide text-cream uppercase md:inline">
                 {user.name}
               </span>
               <button
@@ -116,29 +85,93 @@ export function SiteHeader() {
                 onClick={() => {
                   void signOutOfWorkOS({ data: { returnTo: "/" } });
                 }}
-                className="rounded-full border border-line-bright bg-card/70 px-4 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
+                className="rounded-full border border-line-bright bg-card/70 px-3.5 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
               >
                 Sign out
               </button>
-            </div>
+            </>
           ) : (
-            <div className="flex items-center gap-2 pl-1">
-              <a
-                href={`/api/auth/sign-in?returnPathname=${encodeURIComponent(pathname)}`}
-                className="rounded-full bg-gold px-4 py-1.5 font-display text-sm font-bold tracking-wider text-field uppercase shadow-sm transition hover:bg-gold-bright"
-              >
-                Sign in
-              </a>
-              <a
-                href="/sign-up?returnPathname=/ballot"
-                className="rounded-full border border-line-bright bg-card/70 px-4 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
-              >
-                Sign up
-              </a>
-            </div>
+            <a
+              href={`/api/auth/sign-in?returnPathname=${encodeURIComponent(pathname)}`}
+              className="rounded-full bg-gold px-4 py-1.5 font-display text-sm font-bold tracking-wider text-field uppercase shadow-sm transition hover:bg-gold-bright"
+            >
+              Sign in
+            </a>
           )}
+        </div>
+
+        <nav
+          aria-label="Poll navigation"
+          className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-5"
+        >
+          {/* Subdivision switch: a two-way toggle, so it keeps the pill style. */}
+          <fieldset
+            aria-label="Subdivision"
+            className="flex items-center rounded-full border border-line bg-card/80 p-1"
+          >
+            <Link
+              to={isBallot ? "/ballot" : "/"}
+              activeOptions={{ exact: true }}
+              className={`rounded-full px-3 py-1 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
+                isFcs ? "text-cream/85 hover:text-cream" : "bg-gold text-field shadow-sm"
+              }`}
+            >
+              FBS
+            </Link>
+            <Link
+              to={isBallot ? "/ballot/fcs" : "/fcs"}
+              activeOptions={{ exact: true }}
+              className={`rounded-full px-3 py-1 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
+                isFcs ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
+              }`}
+            >
+              FCS
+            </Link>
+          </fieldset>
+
+          {/* Page links: underlined tabs, so they don't read as a second toggle. */}
+          <div className="flex items-center gap-4">
+            <Link
+              to={profile.standingsHref}
+              activeOptions={{ exact: true }}
+              className={`border-b-2 py-1 font-display text-sm font-semibold tracking-wider uppercase transition ${
+                isPoll
+                  ? "border-gold text-gold"
+                  : "border-transparent text-cream/85 hover:text-cream"
+              }`}
+            >
+              Standings
+            </Link>
+            <Link
+              to={profile.ballotHref}
+              activeOptions={{ exact: true }}
+              className={`border-b-2 py-1 font-display text-sm font-semibold tracking-wider uppercase transition ${
+                isBallot
+                  ? "border-gold text-gold"
+                  : "border-transparent text-cream/85 hover:text-cream"
+              }`}
+            >
+              My Ballot
+            </Link>
+          </div>
         </nav>
       </div>
     </header>
   );
+}
+
+/** Publishes the header's height as --site-header-h, so sticky bars below it can sit flush. */
+function useHeaderHeightVariable() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = ref.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--site-header-h", `${header.offsetHeight}px`);
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
 }

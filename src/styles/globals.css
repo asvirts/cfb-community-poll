@@ -44,6 +44,11 @@ body {
   font-family: var(--font-sans);
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--color-gold) 30%, transparent);
   color: var(--color-cream);
