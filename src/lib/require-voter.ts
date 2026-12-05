@@ -1,8 +1,8 @@
 import { redirect } from "@tanstack/react-router";
 
-import type { SessionUser } from "@/server/auth";
+import type { SessionUser } from "@/lib/session-user";
 
-/** Sends a signed-out visitor to the login page, then back to the ballot they asked for. */
+/** Sends a signed-out visitor to AuthKit, then back to the ballot they asked for. */
 export function requireVoter({
   context,
   location,
@@ -11,6 +11,9 @@ export function requireVoter({
   location: { pathname: string };
 }) {
   if (!context.user) {
-    throw redirect({ to: "/login", search: { next: location.pathname } });
+    throw redirect({
+      href: `/api/auth/sign-in?returnPathname=${encodeURIComponent(location.pathname)}`,
+      reloadDocument: true,
+    });
   }
 }

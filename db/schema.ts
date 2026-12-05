@@ -46,8 +46,8 @@ export const ballotPicks = sqliteTable(
   ],
 );
 
-// Better Auth tables. Names, columns, and millisecond timestamps match the accounts created
-// under the earlier Void deployment, so existing voters keep their logins.
+// Legacy Better Auth tables from before accounts moved to WorkOS. Nothing reads them now; they
+// stay until the WorkOS cutover is confirmed, then a migration can drop them.
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),

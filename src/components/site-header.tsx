@@ -1,11 +1,11 @@
-import { Link, useLocation, useNavigate, useRouteContext, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { signOut } from "@workos/authkit-tanstack-react-start";
 
-import { authClient } from "@/lib/auth-client";
 import { DIVISION_PROFILES } from "@/lib/division";
 
 export function SiteHeader() {
-  const router = useRouter();
-  const navigate = useNavigate();
+  const signOutOfWorkOS = useServerFn(signOut);
   const pathname = useLocation({ select: (location) => location.pathname });
   const user = useRouteContext({ from: "__root__", select: (context) => context.user });
   const isFcs = pathname === "/fcs" || pathname.startsWith("/ballot/fcs");
@@ -114,10 +114,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => {
-                  void authClient.signOut().then(async () => {
-                    await router.invalidate();
-                    await navigate({ to: "/" });
-                  });
+                  void signOutOfWorkOS({ data: { returnTo: "/" } });
                 }}
                 className="rounded-full border border-line-bright bg-card/70 px-4 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
               >
@@ -126,18 +123,18 @@ export function SiteHeader() {
             </div>
           ) : (
             <div className="flex items-center gap-2 pl-1">
-              <Link
-                to="/login"
+              <a
+                href={`/api/auth/sign-in?returnPathname=${encodeURIComponent(pathname)}`}
                 className="rounded-full bg-gold px-4 py-1.5 font-display text-sm font-bold tracking-wider text-field uppercase shadow-sm transition hover:bg-gold-bright"
               >
                 Sign in
-              </Link>
-              <Link
-                to="/sign-up"
+              </a>
+              <a
+                href="/sign-up?returnPathname=/ballot"
                 className="rounded-full border border-line-bright bg-card/70 px-4 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
               >
                 Sign up
-              </Link>
+              </a>
             </div>
           )}
         </nav>

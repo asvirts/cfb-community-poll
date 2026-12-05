@@ -8,7 +8,7 @@ import {
 
 import { SiteHeader } from "@/components/site-header";
 import { fetchSessionUser } from "@/lib/poll.functions";
-import type { SessionUser } from "@/server/auth";
+import type { SessionUser } from "@/lib/session-user";
 
 import stylesheet from "@/styles/globals.css?url";
 
