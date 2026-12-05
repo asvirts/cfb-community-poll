@@ -104,7 +104,7 @@ function SiteFooter() {
           </Link>
           <span className="text-line-bright">•</span>
           <span className="font-mono text-xs text-muted">
-            Compared with: Oct. 18 AP (FBS) • Oct. 19 Stats Perform (FCS)
+            Compared with: Nov. 29 AP (FBS) • Nov. 23 Stats Perform (FCS)
           </span>
         </div>
       </div>

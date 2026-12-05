@@ -58,7 +58,7 @@ export function ApComparisonBadge({
   communityRank,
   hasBallots = true,
   pollShort = "AP",
-  pollTitle = "Oct. 18 AP Poll",
+  pollTitle = "Nov. 29 AP Poll",
   seed = AP_TOP_25,
 }: {
   teamName: string;
