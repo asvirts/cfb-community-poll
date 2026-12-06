@@ -134,6 +134,26 @@ export function BallotEditor({
     enableBeforeUnload: () => isDirty && !leavingOnPurpose.current,
   });
 
+  // Keyboard Undo (Cmd+Z / Ctrl+Z) when focus is not inside a text input
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.key.toLowerCase() !== "z") {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (history.length === 0) return;
+      event.preventDefault();
+      const previous = history.at(-1);
+      if (!previous) return;
+      setHistory((past) => past.slice(0, -1));
+      setOrder(previous);
+      setAnnouncement("Undid the last change.");
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [history]);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -281,20 +301,21 @@ export function BallotEditor({
   }
 
   const topPick = order[0];
+  const nextThree = order.slice(1, 4);
   const status = isDirty
-    ? { label: "Unsaved changes. Save to count them.", tone: "amber" }
+    ? { label: "Unsaved changes — save to count them.", tone: "amber" as const }
     : hasExistingBallot
-      ? { label: "Saved and counted in the poll", tone: "green" }
-      : { label: `Not submitted yet. ${profile.savedSeed}.`, tone: "amber" };
+      ? { label: "Saved and counted in the poll", tone: "green" as const }
+      : { label: `Not submitted yet. ${profile.savedSeed}.`, tone: "amber" as const };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
 
       {restoredAt ? (
-        <output className="flex flex-col justify-between gap-2 rounded-2xl border border-sky-400/40 bg-sky-500/10 px-4 py-3 text-sm text-sky-100 sm:flex-row sm:items-center">
+        <output className="flex flex-col justify-between gap-2 rounded-lg border border-navy/30 bg-navy-soft px-4 py-3 text-sm text-navy sm:flex-row sm:items-center">
           <span>
             Restored unsaved changes from{" "}
             {new Date(restoredAt).toLocaleString(undefined, {
@@ -309,54 +330,71 @@ export function BallotEditor({
               discardChanges();
               setRestoredAt(null);
             }}
-            className="shrink-0 rounded-lg border border-sky-300/40 px-3 py-1 font-display text-xs font-bold tracking-wider uppercase transition hover:bg-sky-500/20"
+            className="shrink-0 rounded border border-navy/30 bg-surface px-3 py-1 font-display text-xs font-bold tracking-wider text-navy uppercase transition hover:border-navy"
           >
             Discard them
           </button>
         </output>
       ) : null}
 
-      {/* Ballot status and quick summary */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex items-center justify-between rounded-2xl border border-line bg-card px-4 py-3">
-          <div>
-            <p className="font-display text-xs font-semibold tracking-wider text-muted uppercase">
+      {/* Broadsheet ballot telemetry rail */}
+      <div className="grid grid-cols-1 divide-y divide-rule border-y-2 border-ink bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
+        {/* Live Top 4 preview */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-semibold tracking-widest text-brass uppercase">
               Your #1 ({order.length} pts)
             </p>
-            <p className="mt-0.5 font-display text-xl font-bold text-gold uppercase">
+            <p className="mt-0.5 truncate font-serif text-xl leading-tight font-bold text-ink">
               {topPick?.name ?? "—"}
             </p>
+            {nextThree.length > 0 ? (
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <span className="font-mono text-[10px] text-muted uppercase">Top 4:</span>
+                {nextThree.map((team, idx) => (
+                  <span
+                    key={team.id}
+                    title={`#${idx + 2} ${team.name}`}
+                    className="inline-flex items-center gap-1"
+                  >
+                    <TeamCrest name={team.name} size="xs" />
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
-          {topPick ? <TeamCrest name={topPick.name} size="sm" /> : null}
+          {topPick ? <TeamCrest name={topPick.name} size="md" /> : null}
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3">
+        {/* Ballot status */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <div>
-            <p className="font-display text-xs font-semibold tracking-wider text-muted uppercase">
-              Ballot status
+            <p className="font-mono text-[10px] font-semibold tracking-widest text-muted uppercase">
+              Ballot Status
             </p>
-            <p className="mt-0.5 text-sm font-semibold text-cream">{status.label}</p>
+            <p className="mt-1 text-sm font-semibold text-ink">{status.label}</p>
           </div>
           <span
             aria-hidden="true"
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${
               status.tone === "green"
-                ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
-                : "bg-amber-400 shadow-[0_0_8px_#fbbf24]"
+                ? "bg-turf shadow-[0_0_0_4px_rgba(22,91,51,0.16)]"
+                : "bg-gold shadow-[0_0_0_4px_rgba(222,176,67,0.22)]"
             }`}
           />
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-card px-4 py-3">
-          <p className="font-display text-xs font-semibold tracking-wider text-muted uppercase">
-            Start over
+        {/* Reset controls */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+          <p className="font-mono text-[10px] font-semibold tracking-widest text-muted uppercase">
+            Start Over
           </p>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {isDirty ? (
               <button
                 type="button"
                 onClick={discardChanges}
-                className="rounded-lg border border-line bg-field px-2.5 py-1.5 font-display text-xs font-semibold tracking-wider text-cream uppercase transition hover:border-gold"
+                className="rounded border border-rule bg-paper px-2.5 py-1.5 font-display text-xs font-bold tracking-wider text-ink uppercase transition hover:border-ink"
               >
                 {hasExistingBallot ? "Back to saved" : "Discard changes"}
               </button>
@@ -364,7 +402,7 @@ export function BallotEditor({
             <button
               type="button"
               onClick={startOverFromSeed}
-              className="rounded-lg border border-line bg-field px-2.5 py-1.5 font-display text-xs font-semibold tracking-wider text-muted uppercase transition hover:border-gold hover:text-cream"
+              className="rounded border border-rule bg-paper px-2.5 py-1.5 font-display text-xs font-bold tracking-wider text-muted uppercase transition hover:border-ink hover:text-ink"
             >
               {profile.seedButton} order
             </button>
@@ -372,25 +410,42 @@ export function BallotEditor({
         </div>
       </div>
 
-      {/* Sticky command deck: flush under the sticky header from small screens up */}
-      <div className="sticky top-0 z-20 flex flex-col gap-2.5 rounded-2xl border border-line-bright bg-card/95 p-3 shadow-xl backdrop-blur-md sm:top-[calc(var(--site-header-h,5.75rem)+0.5rem)] sm:p-4">
+      {/* Sticky stadium-ink command deck */}
+      <div
+        className={`sticky top-0 z-20 flex flex-col gap-2.5 rounded-lg border bg-stadium p-3 text-cream shadow-lg sm:top-[calc(var(--site-header-h,5.75rem)+0.5rem)] sm:p-4 ${
+          isDirty ? "border-gold/70" : "border-stadium-line"
+        }`}
+      >
         <div className="flex items-end gap-2">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold tracking-wider text-muted uppercase">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 font-mono text-[10px] font-semibold tracking-widest text-cream/65 uppercase">
             <span className="sr-only sm:not-sr-only">Find a team</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find a team"
-              className="rounded-xl border border-line bg-field px-3 py-2 text-sm font-normal text-cream normal-case transition outline-none placeholder:text-muted focus:border-gold"
-            />
+            <div className="relative">
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search team, mascot, or conference…"
+                className="w-full rounded-md border border-stadium-line bg-stadium-elevated px-3 py-2 pr-8 font-sans text-sm font-normal text-cream normal-case transition outline-none placeholder:text-cream/45 focus:border-gold"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded px-1 text-base leading-none text-cream/60 hover:text-cream"
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
           </label>
-          <label className="hidden flex-col gap-1 text-xs font-semibold tracking-wider text-muted uppercase sm:flex">
+
+          <label className="hidden flex-col gap-1 font-mono text-[10px] font-semibold tracking-widest text-cream/65 uppercase sm:flex">
             Conference
             <select
               value={conference}
               onChange={(event) => setConference(event.target.value)}
-              className="rounded-xl border border-line bg-field px-3 py-2 text-sm font-normal text-cream normal-case transition outline-none focus:border-gold"
+              className="rounded-md border border-stadium-line bg-stadium-elevated px-3 py-2 font-sans text-sm font-normal text-cream normal-case transition outline-none focus:border-gold"
             >
               <option value="">All conferences</option>
               {conferences.map((name) => (
@@ -400,32 +455,38 @@ export function BallotEditor({
               ))}
             </select>
           </label>
+
           <button
             type="button"
             onClick={undo}
             disabled={history.length === 0}
-            className="rounded-xl border border-line bg-field px-3 py-2 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold disabled:opacity-40 disabled:hover:border-line"
+            title="Undo last move (Ctrl/Cmd+Z)"
+            className="rounded-md border border-stadium-line bg-stadium-elevated px-3 py-2 font-display text-sm font-bold tracking-wider whitespace-nowrap text-cream uppercase transition hover:border-gold hover:text-gold disabled:opacity-35 disabled:hover:border-stadium-line disabled:hover:text-cream"
           >
-            Undo
+            Undo{history.length > 0 ? ` (${history.length})` : ""}
           </button>
+
           <button
             type="button"
             onClick={onSave}
             disabled={pending}
-            className="rounded-xl bg-gold px-4 py-2 font-display text-sm font-bold tracking-wider whitespace-nowrap text-field uppercase shadow-md transition hover:bg-gold-bright disabled:opacity-60 sm:px-5 sm:text-base"
+            className="inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2 font-display text-sm font-extrabold tracking-wider whitespace-nowrap text-stadium uppercase shadow-sm transition hover:bg-gold-bright disabled:opacity-60 sm:px-5 sm:text-base"
           >
+            {isDirty && !pending ? (
+              <span className="h-2 w-2 rounded-full bg-stadium" aria-hidden="true" />
+            ) : null}
             {pending ? "Saving…" : hasExistingBallot ? "Save ballot" : "Submit ballot"}
           </button>
         </div>
 
         {/* Conference (phones) and rank range filters */}
-        <div className="flex flex-col gap-2 border-t border-line/60 pt-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2 border-t border-stadium-line pt-2.5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <select
               value={conference}
               onChange={(event) => setConference(event.target.value)}
               aria-label="Conference"
-              className="shrink-0 rounded-lg border border-line bg-field px-2 py-1 text-xs text-cream outline-none focus:border-gold sm:hidden"
+              className="shrink-0 rounded border border-stadium-line bg-stadium-elevated px-2 py-1 text-xs text-cream outline-none focus:border-gold sm:hidden"
             >
               <option value="">All conf.</option>
               {conferences.map((name) => (
@@ -448,10 +509,10 @@ export function BallotEditor({
                 type="button"
                 aria-pressed={tierSlice === tab.id}
                 onClick={() => setTierSlice(tab.id)}
-                className={`shrink-0 rounded-lg px-2.5 py-1 font-display text-xs font-semibold tracking-wider uppercase transition ${
+                className={`shrink-0 rounded px-2.5 py-1 font-display text-xs font-bold tracking-wider uppercase transition ${
                   tierSlice === tab.id
-                    ? "bg-gold text-field"
-                    : "bg-field/70 text-muted hover:text-cream"
+                    ? "bg-gold text-stadium"
+                    : "bg-stadium-elevated text-cream/70 hover:text-cream"
                 }`}
               >
                 {tab.label}
@@ -459,16 +520,15 @@ export function BallotEditor({
             ))}
           </div>
 
-          <p className="hidden text-xs text-muted sm:block">
-            Showing {visible.length} of {order.length}. Filters only hide teams. Drag a row, type a
-            rank, or use ▲▼ to move a team. Rank 1 is the best team.
+          <p className="hidden font-mono text-[11px] text-cream/65 sm:block">
+            Showing {visible.length} of {order.length} · Drag, type a rank, or nudge ▲▼
           </p>
         </div>
 
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-sm font-medium text-gold"
+            className="rounded-md border border-gold/50 bg-gold/15 px-3 py-2 text-sm font-medium text-gold"
           >
             {error.message}{" "}
             {error.signedOut ? (
@@ -503,7 +563,7 @@ export function BallotEditor({
           items={visible.map((team) => String(team.id))}
           strategy={verticalListSortingStrategy}
         >
-          <ol className="flex flex-col gap-2">
+          <ol className="flex flex-col gap-1.5">
             {visible.map((team) => (
               <SortableTeam
                 key={team.id}
@@ -519,8 +579,8 @@ export function BallotEditor({
       </DndContext>
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-card py-10 text-center">
-          <p className="text-muted">No teams match that filter.</p>
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-rule bg-surface py-12 text-center">
+          <p className="font-serif text-lg font-bold text-ink">No teams match that filter.</p>
           <button
             type="button"
             onClick={() => {
@@ -528,7 +588,7 @@ export function BallotEditor({
               setConference("");
               setTierSlice("all");
             }}
-            className="rounded-lg border border-gold/40 bg-gold/15 px-3 py-1 font-display text-xs font-bold tracking-wider text-gold uppercase"
+            className="mt-1 rounded-md bg-stadium px-4 py-1.5 font-display text-xs font-bold tracking-wider text-cream uppercase transition hover:bg-ink-soft"
           >
             Show all teams
           </button>
@@ -589,15 +649,24 @@ function SortableTeam({
   const style = getTeamStyle(team.name);
   const pointsValue = Math.max(1, teamCount - rank + 1);
 
-  const rowBorder = isDragging
-    ? "border-gold bg-card-hover shadow-2xl ring-2 ring-gold/40 z-20"
+  const tierAccent = isDragging
+    ? "border-ink bg-surface shadow-2xl ring-2 ring-gold z-20"
     : rank <= profile.byeRank
-      ? "border-gold/35 bg-card hover:border-gold/60"
+      ? "border-rule border-l-[3px] border-l-gold bg-surface hover:border-ink/40 hover:bg-surface-hover"
       : rank <= profile.playoffRank
-        ? "border-emerald-400/25 bg-card hover:border-emerald-400/50"
+        ? "border-rule border-l-[3px] border-l-turf bg-surface hover:border-ink/40 hover:bg-surface-hover"
         : rank <= 25
-          ? "border-sky-400/20 bg-card hover:border-sky-400/40"
-          : "border-line bg-card hover:border-line-bright";
+          ? "border-rule border-l-[3px] border-l-navy bg-surface hover:border-ink/40 hover:bg-surface-hover"
+          : "border-rule border-l-[3px] border-l-transparent bg-surface hover:border-ink/35 hover:bg-surface-hover";
+
+  const rankTextTone =
+    rank <= profile.byeRank
+      ? "text-brass"
+      : rank <= profile.playoffRank
+        ? "text-turf"
+        : rank <= 25
+          ? "text-navy"
+          : "text-ink";
 
   return (
     <li
@@ -606,12 +675,12 @@ function SortableTeam({
         rowRef.current = node;
       }}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center justify-between gap-2 rounded-xl border px-2 py-2 transition-colors sm:gap-3 sm:px-3 sm:py-2.5 ${rowBorder}`}
+      className={`flex items-center justify-between gap-2 rounded-md border px-2 py-2 transition-colors sm:gap-3 sm:px-3 sm:py-2.5 ${tierAccent}`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <button
           type="button"
-          className="cursor-grab touch-none rounded-lg border border-transparent p-1.5 text-muted transition hover:border-line hover:bg-field hover:text-cream active:cursor-grabbing sm:p-2"
+          className="cursor-grab touch-none rounded border border-transparent p-1.5 text-muted transition hover:border-rule hover:bg-paper hover:text-ink active:cursor-grabbing sm:p-2"
           aria-label={`Drag to reorder ${team.name}`}
           {...attributes}
           {...listeners}
@@ -640,14 +709,14 @@ function SortableTeam({
               setRankText(String(rank));
             }
           }}
-          className="w-12 shrink-0 rounded-lg border border-line bg-field px-1 py-1.5 text-center font-display text-xl font-bold text-gold tabular-nums transition outline-none focus:border-gold sm:w-16 sm:px-2"
+          className={`w-12 shrink-0 rounded border border-rule bg-paper px-1 py-1 text-center font-display text-xl font-extrabold tabular-nums transition outline-none focus:border-ink focus:bg-surface sm:w-14 sm:px-2 ${rankTextTone}`}
         />
 
         <TeamCrest name={team.name} size="sm" />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <p className="truncate font-semibold text-cream">{team.name}</p>
+            <p className="truncate font-semibold text-ink">{team.name}</p>
             <RankTierPill
               rank={rank}
               byeRank={profile.byeRank}
@@ -656,9 +725,9 @@ function SortableTeam({
               fieldLabel={profile.tierField}
             />
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span className="hidden sm:inline">{style.mascot}</span>
-            <span className="hidden text-line-bright sm:inline">•</span>
+            <span className="hidden text-rule sm:inline">·</span>
             <span>{team.conference}</span>
           </div>
         </div>
@@ -682,14 +751,14 @@ function SortableTeam({
           {pointsValue} {pointsValue === 1 ? "pt" : "pts"}
         </span>
 
-        <div className="flex flex-col items-center rounded-lg border border-line bg-field p-0.5 sm:flex-row sm:gap-1">
+        <div className="flex flex-col items-center rounded border border-rule bg-paper p-0.5 sm:flex-row sm:gap-0.5">
           <button
             type="button"
             disabled={rank <= 1}
             onClick={() => nudge(-1)}
             title={`Move ${team.name} up one spot`}
             aria-label={`Move ${team.name} up`}
-            className="rounded px-2 py-0.5 font-mono text-xs text-muted transition hover:bg-card hover:text-cream disabled:opacity-30 sm:px-1.5 sm:py-1"
+            className="rounded px-2 py-0.5 font-mono text-xs text-ink-soft transition hover:bg-surface hover:text-ink disabled:opacity-30 sm:px-1.5 sm:py-1"
           >
             ▲
           </button>
@@ -699,7 +768,7 @@ function SortableTeam({
             onClick={() => nudge(1)}
             title={`Move ${team.name} down one spot`}
             aria-label={`Move ${team.name} down`}
-            className="rounded px-2 py-0.5 font-mono text-xs text-muted transition hover:bg-card hover:text-cream disabled:opacity-30 sm:px-1.5 sm:py-1"
+            className="rounded px-2 py-0.5 font-mono text-xs text-ink-soft transition hover:bg-surface hover:text-ink disabled:opacity-30 sm:px-1.5 sm:py-1"
           >
             ▼
           </button>

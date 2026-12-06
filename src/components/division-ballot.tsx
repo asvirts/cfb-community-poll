@@ -20,38 +20,44 @@ export function DivisionBallot({
   const profile = DIVISION_PROFILES[division];
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:py-8">
-      <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-card via-field-elevated to-field p-5 shadow-2xl sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl"
-        />
-        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="flex flex-col gap-2">
-            <span className="w-fit rounded-full border border-line bg-field/80 px-3 py-1 font-mono text-xs text-muted">
-              {profile.ballotBadge}
-            </span>
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-7 sm:px-6 sm:py-10">
+      {/* Broadsheet ballot header */}
+      <section className="broadsheet-rule flex flex-col gap-4 pb-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-medium tracking-widest text-muted uppercase">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="font-semibold text-ink">{profile.seasonLabel}</span>
+            <span className="text-rule">/</span>
+            <span>{profile.ballotBadge}</span>
+          </div>
+          <span className="rounded border border-rule bg-surface px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-soft">
+            {hasExistingBallot ? "BALLOT ON FILE" : "NEW BALLOT"}
+          </span>
+        </div>
 
-            <h1 className="font-display text-4xl leading-none font-bold tracking-tight text-cream uppercase sm:text-5xl">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h1 className="font-serif text-4xl leading-[1.02] font-extrabold tracking-tight text-ink sm:text-5xl">
               {profile.ballotTitle}
             </h1>
-
-            <p className="max-w-2xl text-base leading-relaxed text-muted">{profile.ballotHero}</p>
+            <p className="text-base leading-relaxed text-muted">{profile.ballotHero}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={profile.standingsHref}
-              className="inline-flex items-center gap-2 rounded-xl border border-line-bright bg-field/80 px-4 py-2.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
+              className="inline-flex items-center gap-2 rounded-md border border-rule bg-surface px-4 py-2 font-display text-sm font-bold tracking-wider text-ink uppercase shadow-xs transition hover:border-ink hover:bg-paper-alt"
             >
-              ← {profile.name} standings
+              <span aria-hidden="true">←</span> {profile.name} standings
             </Link>
           </div>
         </div>
       </section>
 
       {error ? (
-        <p role="alert" className="rounded-2xl border border-gold/40 bg-card p-6 text-gold">
+        <p
+          role="alert"
+          className="rounded-lg border border-crimson/35 bg-crimson-soft p-5 text-sm font-medium text-crimson"
+        >
           Could not load your {profile.name} ballot. {error}
         </p>
       ) : (
