@@ -14,35 +14,41 @@ export function SiteHeader() {
   const isPoll = pathname === profile.standingsHref;
   const isBallot = pathname.replace(/\/$/, "") === profile.ballotHref;
   const headerRef = useHeaderHeightVariable();
+  const userInitial = user?.name.trim().charAt(0).toUpperCase() || "V";
 
   return (
     <header
       ref={headerRef}
-      className="z-30 border-b border-line bg-field/90 backdrop-blur-md sm:sticky sm:top-0"
+      className="z-30 border-b-2 border-gold bg-stadium text-cream shadow-md sm:sticky sm:top-0"
     >
-      {/* Top press-box ticker bar */}
-      <div className="hidden border-b border-line/60 bg-field-elevated/90 px-4 py-1 sm:block">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-xs tracking-wider text-muted uppercase">
-          <div className="flex items-center gap-2 font-mono">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-            <span className="font-semibold text-cream">{profile.seasonLabel}</span>
-            <span className="text-line-bright">•</span>
+      {/* Top press-box wire strip */}
+      <div className="hidden border-b border-stadium-line bg-stadium-elevated/90 px-4 py-1 sm:block sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-wider text-cream/65 uppercase">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-cream">
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"
+                aria-hidden="true"
+              />
+              {profile.seasonLabel}
+            </span>
+            <span className="text-stadium-line">|</span>
             <span>{profile.programsLabel}</span>
-            <span className="hidden text-line-bright md:inline">•</span>
+            <span className="hidden text-stadium-line md:inline">|</span>
             <span className="hidden md:inline">{profile.scoringLabel}</span>
           </div>
-          <div className="font-mono text-gold/90">Compared with: {profile.pollTitle}</div>
+          <div className="text-gold/90">Benchmark: {profile.pollTitle}</div>
         </div>
       </div>
 
-      {/* Main header */}
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:py-3">
+      {/* Main masthead bar */}
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-2.5 sm:px-6 sm:py-3">
         <Link
           to={profile.standingsHref}
           activeOptions={{ exact: true }}
-          className="group flex items-center gap-3 rounded-xl outline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+          className="group flex items-center gap-3 rounded-md outline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/25 via-card to-field shadow-inner transition-transform group-hover:scale-105 sm:h-10 sm:w-10">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-gold/50 bg-stadium-elevated shadow-inner transition-transform group-hover:scale-[1.03] sm:h-10 sm:w-10">
             <svg
               width="22"
               height="22"
@@ -52,40 +58,50 @@ export function SiteHeader() {
               className="text-gold"
             >
               <path
-                d="M19.4 4.6C15.9 1.1 8.8 2.4 5.6 5.6C2.4 8.8 1.1 15.9 4.6 19.4C8.1 22.9 15.2 21.6 18.4 18.4C21.6 15.2 22.9 8.1 19.4 4.6Z"
+                d="M12 2.5L4.5 5.5V11.8C4.5 16.4 7.7 20.1 12 21.5C16.3 20.1 19.5 16.4 19.5 11.8V5.5L12 2.5Z"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
               />
               <path
-                d="M8.5 15.5L15.5 8.5M9.5 11.5L12.5 14.5M11.5 9.5L14.5 12.5"
+                d="M9.2 14.8L14.8 9.2M10.2 11.2L12.8 13.8M11.6 9.8L14.2 12.4"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.6"
                 strokeLinecap="round"
               />
             </svg>
           </div>
           <div className="flex flex-col">
-            <span className="font-display text-xl leading-none font-bold tracking-wide text-cream uppercase transition-colors group-hover:text-gold sm:text-2xl">
+            <span className="font-display text-xl leading-none font-extrabold tracking-wider text-cream uppercase transition-colors group-hover:text-gold sm:text-2xl">
               CFB Community Poll
             </span>
-            <span className="hidden text-xs font-medium tracking-widest text-muted uppercase sm:inline">
-              FBS and FCS, ranked by the fans
+            <span className="mt-0.5 hidden font-mono text-[10px] tracking-[0.18em] text-cream/55 uppercase sm:inline">
+              Fan-Ranked National Standings
             </span>
           </div>
         </Link>
 
-        <div className="flex items-center gap-2 sm:order-last">
+        {/* Auth controls */}
+        <div className="flex items-center gap-2.5 sm:order-last">
           {user ? (
             <>
-              <span className="hidden max-w-40 truncate font-display text-sm font-semibold tracking-wide text-cream uppercase md:inline">
-                {user.name}
-              </span>
+              <div className="hidden items-center gap-2 md:flex">
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/40 bg-gold/15 font-display text-xs font-bold text-gold"
+                >
+                  {userInitial}
+                </span>
+                <span className="max-w-36 truncate text-xs font-medium text-cream/90">
+                  {user.name}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   void signOutOfWorkOS({ data: { returnTo: "/" } });
                 }}
-                className="rounded-full border border-line-bright bg-card/70 px-3.5 py-1.5 font-display text-sm font-semibold tracking-wider text-cream uppercase transition hover:border-gold hover:text-gold"
+                className="rounded-md border border-stadium-line bg-stadium-elevated px-3 py-1.5 font-display text-xs font-bold tracking-wider text-cream/90 uppercase transition hover:border-gold hover:text-gold"
               >
                 Sign out
               </button>
@@ -93,27 +109,27 @@ export function SiteHeader() {
           ) : (
             <a
               href={`/api/auth/sign-in?returnPathname=${encodeURIComponent(pathname)}`}
-              className="rounded-full bg-gold px-4 py-1.5 font-display text-sm font-bold tracking-wider text-field uppercase shadow-sm transition hover:bg-gold-bright"
+              className="rounded-md bg-gold px-4 py-1.5 font-display text-sm font-extrabold tracking-wider text-stadium uppercase transition hover:bg-gold-bright"
             >
               Sign in
             </a>
           )}
         </div>
 
+        {/* Navigation: division toggle + page tabs */}
         <nav
           aria-label="Poll navigation"
-          className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-5"
+          className="flex w-full items-center justify-between gap-4 border-t border-stadium-line/80 pt-2 sm:w-auto sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0"
         >
-          {/* Subdivision switch: a two-way toggle, so it keeps the pill style. */}
           <fieldset
             aria-label="Subdivision"
-            className="flex items-center rounded-full border border-line bg-card/80 p-1"
+            className="flex items-center rounded-md border border-stadium-line bg-stadium-elevated p-0.5"
           >
             <Link
               to={isBallot ? "/ballot" : "/"}
               activeOptions={{ exact: true }}
-              className={`rounded-full px-3 py-1 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
-                isFcs ? "text-cream/85 hover:text-cream" : "bg-gold text-field shadow-sm"
+              className={`rounded px-3 py-1 font-display text-sm font-extrabold tracking-wider uppercase transition ${
+                isFcs ? "text-cream/70 hover:text-cream" : "bg-gold text-stadium shadow-xs"
               }`}
             >
               FBS
@@ -121,23 +137,22 @@ export function SiteHeader() {
             <Link
               to={isBallot ? "/ballot/fcs" : "/fcs"}
               activeOptions={{ exact: true }}
-              className={`rounded-full px-3 py-1 font-display text-sm font-semibold tracking-wider uppercase transition-all ${
-                isFcs ? "bg-gold text-field shadow-sm" : "text-cream/85 hover:text-cream"
+              className={`rounded px-3 py-1 font-display text-sm font-extrabold tracking-wider uppercase transition ${
+                isFcs ? "bg-gold text-stadium shadow-xs" : "text-cream/70 hover:text-cream"
               }`}
             >
               FCS
             </Link>
           </fieldset>
 
-          {/* Page links: underlined tabs, so they don't read as a second toggle. */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             <Link
               to={profile.standingsHref}
               activeOptions={{ exact: true }}
-              className={`border-b-2 py-1 font-display text-sm font-semibold tracking-wider uppercase transition ${
+              className={`border-b-2 py-1 font-display text-sm font-bold tracking-wider uppercase transition ${
                 isPoll
                   ? "border-gold text-gold"
-                  : "border-transparent text-cream/85 hover:text-cream"
+                  : "border-transparent text-cream/75 hover:text-cream"
               }`}
             >
               Standings
@@ -145,10 +160,10 @@ export function SiteHeader() {
             <Link
               to={profile.ballotHref}
               activeOptions={{ exact: true }}
-              className={`border-b-2 py-1 font-display text-sm font-semibold tracking-wider uppercase transition ${
+              className={`border-b-2 py-1 font-display text-sm font-bold tracking-wider uppercase transition ${
                 isBallot
                   ? "border-gold text-gold"
-                  : "border-transparent text-cream/85 hover:text-cream"
+                  : "border-transparent text-cream/75 hover:text-cream"
               }`}
             >
               My Ballot
