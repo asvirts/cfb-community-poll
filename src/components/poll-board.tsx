@@ -475,8 +475,7 @@ export function PollBoard({
           <div className="flex flex-col gap-1 border-b border-rule bg-paper-alt/60 px-5 py-3.5">
             <h2 className="font-serif text-xl font-bold text-ink">Conference Strength Index</h2>
             <p className="text-xs text-muted">
-              Ordered by the average fan-poll rank of each conference&apos;s programs. Click any
-              conference to inspect its teams.
+              Ordered by average team rank. Click a conference to see its teams.
             </p>
           </div>
           <div className="overflow-x-auto">

@@ -303,7 +303,7 @@ export function BallotEditor({
   const topPick = order[0];
   const nextThree = order.slice(1, 4);
   const status = isDirty
-    ? { label: "Unsaved changes — save to count them.", tone: "amber" as const }
+    ? { label: "Unsaved changes. Save to count them.", tone: "amber" as const }
     : hasExistingBallot
       ? { label: "Saved and counted in the poll", tone: "green" as const }
       : { label: `Not submitted yet. ${profile.savedSeed}.`, tone: "amber" as const };

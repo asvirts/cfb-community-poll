@@ -128,8 +128,7 @@ function NotFound() {
         Out of Bounds
       </h1>
       <p className="max-w-md text-base leading-relaxed text-muted">
-        That page stepped across the sideline and isn&apos;t on the field. Head back to the national
-        poll standings.
+        We couldn&apos;t find that page. Head back to the poll standings.
       </p>
       <Link
         to="/"
