@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /ballot
+Disallow: /login
+Disallow: /sign-up
+
+Sitemap: https://cfbcommunity.com/sitemap.xml
