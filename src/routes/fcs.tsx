@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DivisionHome } from "@/components/division-home";
+import { ADSENSE_SCRIPT } from "@/lib/adsense";
 import { fetchStandings } from "@/lib/poll.functions";
 import { pageTitle, validateStandingsSearch } from "@/lib/standings-search";
 
 export const Route = createFileRoute("/fcs")({
   validateSearch: validateStandingsSearch,
   loader: () => fetchStandings({ data: "FCS" }),
-  head: () => pageTitle("FCS Fan Poll"),
+  head: () => ({ ...pageTitle("FCS Fan Poll"), scripts: [ADSENSE_SCRIPT] }),
   component: FcsPage,
 });
 

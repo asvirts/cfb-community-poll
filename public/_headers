@@ -1,0 +1,5 @@
+# Google AdSense crawls /ads.txt and expects plain text without transformation.
+/ads.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate, no-transform
+  X-Content-Type-Options: nosniff

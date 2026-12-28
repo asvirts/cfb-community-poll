@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FcsRouteImport } from './routes/fcs'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as BallotIndexRouteImport } from './routes/ballot/index'
 import { Route as BallotFcsRouteImport } from './routes/ballot/fcs'
@@ -31,6 +32,11 @@ const FcsRoute = FcsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignUpRoute = SignUpRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/fcs': typeof FcsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-up': typeof SignUpRoute
   '/ballot/fcs': typeof BallotFcsRoute
   '/ballot/': typeof BallotIndexRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/fcs': typeof FcsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-up': typeof SignUpRoute
   '/ballot/fcs': typeof BallotFcsRoute
   '/ballot': typeof BallotIndexRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/fcs': typeof FcsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/sign-up': typeof SignUpRoute
   '/ballot/fcs': typeof BallotFcsRoute
   '/ballot/': typeof BallotIndexRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/fcs'
     | '/login'
+    | '/privacy'
     | '/sign-up'
     | '/ballot/fcs'
     | '/ballot/'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/fcs'
     | '/login'
+    | '/privacy'
     | '/sign-up'
     | '/ballot/fcs'
     | '/ballot'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/fcs'
     | '/login'
+    | '/privacy'
     | '/sign-up'
     | '/ballot/fcs'
     | '/ballot/'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FcsRoute: typeof FcsRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   SignUpRoute: typeof SignUpRoute
   BallotFcsRoute: typeof BallotFcsRoute
   BallotIndexRoute: typeof BallotIndexRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-up': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FcsRoute: FcsRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   SignUpRoute: SignUpRoute,
   BallotFcsRoute: BallotFcsRoute,
   BallotIndexRoute: BallotIndexRoute,

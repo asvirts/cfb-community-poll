@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 
 import { SiteHeader } from "@/components/site-header";
+import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { fetchSessionUser } from "@/lib/poll.functions";
 import type { SessionUser } from "@/lib/session-user";
 
@@ -18,6 +19,7 @@ export const Route = createRootRouteWithContext<{ user: SessionUser | null }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-adsense-account", content: ADSENSE_CLIENT },
       { title: "CFB Community Poll — FBS and FCS Ranked by Fans" },
       {
         name: "description",
@@ -110,6 +112,9 @@ function SiteFooter() {
           </Link>
           <Link to="/ballot/fcs" className="text-cream/80 transition-colors hover:text-gold">
             FCS Ballot
+          </Link>
+          <Link to="/privacy" className="text-cream/80 transition-colors hover:text-gold">
+            Privacy
           </Link>
         </nav>
       </div>
