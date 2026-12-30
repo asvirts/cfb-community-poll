@@ -11,6 +11,14 @@ export function validateStandingsSearch(search: Record<string, unknown>): Standi
   return result;
 }
 
+/** Head entries for a public page: its title and the one address search engines should list. */
+export function pageHead(title: string, path: string) {
+  return {
+    meta: [{ title: `${title} — CFB Community Poll` }],
+    links: [{ rel: "canonical", href: `https://cfbcommunity.com${path}` }],
+  };
+}
+
 export function pageTitle(title: string) {
   return { meta: [{ title: `${title} — CFB Community Poll` }] };
 }

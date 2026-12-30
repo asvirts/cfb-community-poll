@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { pageTitle } from "@/lib/standings-search";
+import { pageHead } from "@/lib/standings-search";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => pageTitle("Privacy Policy"),
+  head: () => pageHead("Privacy Policy", "/privacy"),
   component: PrivacyPage,
 });
 
