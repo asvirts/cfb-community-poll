@@ -3,12 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DivisionHome } from "@/components/division-home";
 import { ADSENSE_SCRIPT } from "@/lib/adsense";
 import { fetchStandings } from "@/lib/poll.functions";
-import { pageTitle, validateStandingsSearch } from "@/lib/standings-search";
+import { pageHead, validateStandingsSearch } from "@/lib/standings-search";
 
 export const Route = createFileRoute("/")({
   validateSearch: validateStandingsSearch,
   loader: () => fetchStandings({ data: "FBS" }),
-  head: () => ({ ...pageTitle("FBS Fan Poll"), scripts: [ADSENSE_SCRIPT] }),
+  head: () => ({ ...pageHead("FBS Fan Poll", "/"), scripts: [ADSENSE_SCRIPT] }),
   component: FbsPage,
 });
 
